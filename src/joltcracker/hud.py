@@ -11,6 +11,7 @@ Nothing of Minecraft's own art is used: each icon's look is learnt from the
 video itself.
 """
 import json
+import os
 import subprocess
 from collections import deque
 from dataclasses import dataclass
@@ -50,22 +51,49 @@ def _box_means(ii, H, W, ys, xs, y0, x0, h, w):
     return (ii[Y1, X1] - ii[Y0, X1] - ii[Y1, X0] + ii[Y0, X0]) / area
 
 
+class VideoError(ValueError):
+    """A problem with the file the player picked, in words for the window."""
+
+
 def probe(path):
     """(width, height, fps, frame count, duration) of the video."""
-    out = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-         "stream=width,height,avg_frame_rate,r_frame_rate,nb_frames:format=duration",
-         "-of", "json", path], capture_output=True, text=True, check=True).stdout
-    j = json.loads(out)
-    st = j["streams"][0]
-    num, den = (st.get("avg_frame_rate") or st["r_frame_rate"]).split("/")
-    fps = float(num) / float(den) if float(den) else 30.0
-    if not fps:
-        num, den = st["r_frame_rate"].split("/")
-        fps = float(num) / float(den)
-    dur = float(j.get("format", {}).get("duration") or 0)
-    n = int(st.get("nb_frames") or 0) or int(round(dur * fps))
-    return int(st["width"]), int(st["height"]), fps, n, dur
+    if os.path.isdir(path):
+        raise VideoError("That's a folder. Drop one video file (like an .mp4) instead.")
+    if not os.path.isfile(path):
+        raise VideoError("That file isn't there any more. Was it moved or deleted?")
+    try:
+        r = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+             "stream=width,height,avg_frame_rate,r_frame_rate,nb_frames:format=duration",
+             "-of", "json", path], capture_output=True, text=True)
+    except FileNotFoundError:
+        raise VideoError("ffmpeg isn't installed, and Jolt Cracker needs it to read videos. "
+                         "Install the ffmpeg package (MC OS Store or your system's software "
+                         "app), then try again.") from None
+    try:
+        j = json.loads(r.stdout or "{}")
+        st = j["streams"][0]
+    except (ValueError, KeyError, IndexError):
+        j, st = {}, None
+    if r.returncode != 0 or st is None:
+        raise VideoError("That file isn't a video Jolt Cracker can read. Drop a Minecraft "
+                         "recording, like an .mp4 or .mkv.")
+    try:
+        num, den = (st.get("avg_frame_rate") or st["r_frame_rate"]).split("/")
+        fps = float(num) / float(den) if float(den) else 30.0
+        if not fps:
+            num, den = st["r_frame_rate"].split("/")
+            fps = float(num) / float(den)
+        dur = float(j.get("format", {}).get("duration") or 0)
+        n = int(st.get("nb_frames") or 0) or int(round(dur * fps))
+        w, h = int(st["width"]), int(st["height"])
+    except (KeyError, ValueError, ZeroDivisionError):
+        raise VideoError("That video's file looks damaged, so it can't be read. Try "
+                         "saving or exporting it again.") from None
+    if n <= 1 or (dur and dur < 1):
+        raise VideoError("That's a picture or a very short clip. Jolt Cracker needs a video "
+                         "of a few seconds or more.")
+    return w, h, fps, n, dur
 
 
 def gray_frames(path, width, height, args=(), fps=None):

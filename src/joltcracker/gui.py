@@ -31,8 +31,16 @@ class Worker(QObject):
                          lambda x: self.progress.emit("Writing the marked video…", x))
             self.done.emit(res, self.out)
         except Exception as e:  # shown in the window
+            from .hud import VideoError
+            if isinstance(e, VideoError):
+                self.failed.emit(str(e))
+                return
             traceback.print_exc()
-            self.failed.emit(str(e) or e.__class__.__name__)
+            if isinstance(e, OSError) and e.errno == 28:
+                self.failed.emit("The disk is full, so the marked video couldn't be saved. "
+                                 "Free up some space and try again.")
+                return
+            self.failed.emit("Couldn't read that video: " + (str(e) or e.__class__.__name__))
 
 
 class DropArea(QLabel):
@@ -118,6 +126,11 @@ class Window(QMainWindow):
         if self.thread is not None:
             return
         self.out = cli.out_name(path)
+        if not os.access(os.path.dirname(os.path.abspath(path)), os.W_OK):
+            # e.g. a video on a read-only USB stick or a phone: save next to the user's videos
+            videos = os.path.expanduser("~/Videos")
+            os.makedirs(videos, exist_ok=True)
+            self.out = os.path.join(videos, os.path.basename(self.out))
         self.list.clear()
         self.list.hide()
         for b in (self.open_btn, self.folder_btn):
@@ -166,7 +179,14 @@ class Window(QMainWindow):
 
     def on_failed(self, msg):
         self._finish()
-        self.status.setText("Couldn't read that video: " + msg)
+        self.status.setText(msg)
+
+    def closeEvent(self, e):
+        # closing mid-video: let the reading stop instead of crashing on the way out
+        if self.thread is not None:
+            self.hide()
+            os._exit(0)
+        super().closeEvent(e)
 
 
 def main():
