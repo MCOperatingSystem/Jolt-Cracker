@@ -147,5 +147,7 @@ def write(path, out, cuts, progress=None, crf=18):
         enc.stdin.close()
         enc.wait()
     if enc.returncode:
-        raise RuntimeError("ffmpeg couldn't write the video")
+        from .hud import VideoError
+        raise VideoError("The marked video couldn't be saved. Is the disk full? Free up some "
+                         "space and try again.")
     return out

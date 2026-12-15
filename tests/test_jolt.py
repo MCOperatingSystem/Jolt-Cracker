@@ -58,5 +58,29 @@ class Tracking(unittest.TestCase):
         self.assertEqual(len(analyze.track(evs, diffs, 30.0, self.idx)), 1)
 
 
+class BadFiles(unittest.TestCase):
+    """Whatever gets dropped in, the window says something a person understands."""
+
+    def test_not_a_video(self):
+        import shutil
+        import subprocess
+        import tempfile
+        from joltcracker import hud
+        d = tempfile.mkdtemp()
+        text = os.path.join(d, "notes.mp4")
+        with open(text, "w") as f:
+            f.write("not a video")
+        cases = [(d, "folder"), (os.path.join(d, "gone.mp4"), "isn't there"), (text, "isn't a video")]
+        if shutil.which("ffmpeg"):
+            png = os.path.join(d, "shot.png")
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=64x64",
+                            "-frames:v", "1", png], check=True)
+            cases.append((png, "picture"))
+        for path, words in cases:
+            with self.assertRaises(hud.VideoError) as cm:
+                hud.probe(path)
+            self.assertIn(words, str(cm.exception), path)
+
+
 if __name__ == "__main__":
     unittest.main()
