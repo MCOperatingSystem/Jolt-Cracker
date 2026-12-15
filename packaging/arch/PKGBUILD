@@ -1,0 +1,16 @@
+# Arch package of Jolt Cracker. Built by .github/workflows/build.yml from the repository's
+# files (JOLT_CRACKER_SRC).
+pkgname=jolt-cracker
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Find the cuts in Minecraft videos from the hunger and heart jolts"
+arch=(any)
+url="https://github.com/MCOperatingSystem/Jolt-Cracker"
+license=(GPL-3.0-or-later)
+depends=(python python-numpy python-pyqt6 ffmpeg)
+
+package() {
+    local src=${JOLT_CRACKER_SRC:-$startdir/../..}
+    "$src/packaging/install.sh" "$pkgdir" "$pkgver"
+    install -Dm644 "$src/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

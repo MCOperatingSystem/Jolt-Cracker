@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Jolt Cracker
+GenericName=Video cut finder
+Comment=Find the cuts in Minecraft videos from the hunger and heart jolts
+Exec=jolt-cracker %f
+Icon=edit-cut
+Terminal=false
+Categories=AudioVideo;Video;Game;
+MimeType=video/mp4;video/x-matroska;video/quicktime;video/webm;
+Keywords=minecraft;splice;cut;edit;video;jolt;hunger;speedrun;manhunt;
