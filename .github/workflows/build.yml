@@ -147,6 +147,7 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           python -m pip install --disable-pip-version-check PyQt6 numpy
+          $env:PATH = "$PWD\tools;$env:PATH"
           $env:QT_QPA_PLATFORM = "offscreen"
           python -m unittest discover -s tests -v
       - name: Build the installer
