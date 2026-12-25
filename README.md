@@ -32,7 +32,10 @@ Open Jolt Cracker and drop a video on it, or:
 
 ## Install
 
-Get the `.pkg.tar.zst` (Arch), `.rpm` (Fedora, MC OS) or `.deb` (Debian, Ubuntu) from
+**Windows:** run `jolt-cracker-VERSION-windows-setup.exe` from [Releases](../../releases/latest)
+(ffmpeg comes with it; the command line is `jolt-cracker.exe` in the app's folder).
+
+**Linux:** Get the `.pkg.tar.zst` (Arch), `.rpm` (Fedora, MC OS) or `.deb` (Debian, Ubuntu) from
 [Releases](../../releases/latest), or install it from the MCOS Store. Every merge to `main`
 makes a new release by itself.
 

@@ -2,6 +2,7 @@
 """Writing the video back out with each cut marked in the top right corner."""
 import os
 import subprocess
+import sys
 
 import numpy as np
 
@@ -19,7 +20,7 @@ MARKER_FILES = [
 def _qt():
     from PyQt6.QtGui import QGuiApplication
     if QGuiApplication.instance() is None:
-        if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
+        if sys.platform.startswith("linux") and not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
             os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         _qt.app = QGuiApplication([])
 
@@ -63,7 +64,8 @@ def marker(height, text):
             break
     if pix is None or pix.isNull():
         icon = QIcon.fromTheme("edit-cut")
-        if not icon.isNull():
+        # (Windows' own is a thin dark outline that can't be seen on a video)
+        if not icon.isNull() and sys.platform != "win32":
             pix = icon.pixmap(int(size * 0.8), int(size * 0.8))
     if pix is not None and not pix.isNull():
         p.drawPixmap(icon_rect.toRect(), pix)
