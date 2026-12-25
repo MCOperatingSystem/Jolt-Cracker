@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QLabel, QLi
                              QMainWindow, QProgressBar, QPushButton, QVBoxLayout, QWidget)
 
 from . import __version__, cli
+from .dark_mode import apply_color_scheme
 
 VIDEO_TYPES = (".mp4", ".mkv", ".mov", ".webm", ".avi", ".flv", ".m4v")
 
@@ -191,6 +192,7 @@ class Window(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
+    apply_color_scheme(app)
     app.setApplicationName("Jolt Cracker")
     app.setDesktopFileName("jolt-cracker")
     app.setApplicationVersion(__version__)
