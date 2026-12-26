@@ -194,7 +194,7 @@ jobs:
           python -m pip install --disable-pip-version-check -q PyQt6 numpy
           export PATH="$PWD/tools:$PATH"
           python -m unittest discover -s tests -v
-      - uses: Kinggregv2/MCOS-store/mac-kit@claude/project-thread-heu1pu
+      - uses: Kinggregv2/MCOS-store/mac-kit@main
         with:
           name: Jolt Cracker
           slug: jolt-cracker
@@ -247,7 +247,18 @@ jobs:
           if-no-files-found: ignore
 
   release:
-    if: github.event_name == 'push'
+    # (GitHub sometimes has no Mac free for hours and gives up: the rest is released without it then)
+    if: >-
+      ${{ github.event_name == 'push' &&
+      !cancelled() &&
+      needs.mac.result != 'failure' &&
+      needs.version.result == 'success' &&
+      needs.rpm.result == 'success' &&
+      needs.arch.result == 'success' &&
+      needs.deb.result == 'success' &&
+      needs.windows.result == 'success' &&
+      needs.android.result == 'success' &&
+      needs.android-test.result == 'success' }}
     needs: [version, rpm, arch, deb, windows, mac, android, android-test]
     runs-on: ubuntu-latest
     steps:
