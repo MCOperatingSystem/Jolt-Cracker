@@ -18,6 +18,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
+FFMPEG, FFPROBE = "ffmpeg", "ffprobe"
+SAMPLES = 100    # frames the HUD is looked for in
+MAX_HEIGHT = None  # taller videos are read at this height (the phone app: less memory)
+
 C = 3            # canonical pixels per GUI pixel the bars are resampled to
 MAXSHIFT = 2     # GUI pixels searched up and down
 CAP = 40.0 ** 2
@@ -63,7 +67,7 @@ def probe(path):
         raise VideoError("That file isn't there any more. Was it moved or deleted?")
     try:
         r = subprocess.run(
-            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+            [FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries",
              "stream=width,height,avg_frame_rate,r_frame_rate,nb_frames:format=duration",
              "-of", "json", path], capture_output=True, text=True)
     except FileNotFoundError:
@@ -100,8 +104,8 @@ def gray_frames(path, width, height, args=(), fps=None):
     """Every frame (after ffmpeg input ``args``) as a gray uint8 array. With
     ``fps``, frames come at that steady rate (frame k shows time k / fps)."""
     rate = ["-fps_mode", "cfr", "-r", f"{fps}"] if fps else []
-    cmd = ["ffmpeg", "-v", "error", "-nostdin", *args, "-i", path, "-map", "0:v:0", *rate,
-           "-f", "rawvideo", "-pix_fmt", "gray", "-"]
+    cmd = [FFMPEG, "-v", "error", "-nostdin", *args, "-i", path, "-map", "0:v:0", *rate,
+           "-s", f"{width}x{height}", "-f", "rawvideo", "-pix_fmt", "gray", "-"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=width * height * 4)
     size = width * height
     try:
@@ -116,10 +120,23 @@ def gray_frames(path, width, height, args=(), fps=None):
         proc.wait()
 
 
-def sample_frames(path, count=100):
+def reading_size(w, h):
+    if MAX_HEIGHT and h > MAX_HEIGHT:
+        return round(w * MAX_HEIGHT / h / 2) * 2, MAX_HEIGHT
+    return w, h
+
+
+def sample_frames(path, count=None):
     """About ``count`` frames from all over the video (key frames: quick)."""
+    count = count or SAMPLES
     w, h, fps, n, dur = probe(path)
-    frames = list(gray_frames(path, w, h, ["-skip_frame", "nokey"]))
+    w, h = reading_size(w, h)
+    frames, every = [], 1
+    for k, f in enumerate(gray_frames(path, w, h, ["-skip_frame", "nokey"])):
+        if k % every == 0:
+            frames.append(f)
+            if len(frames) >= 4 * count:        # a long video: every other one will do
+                frames, every = frames[::2], every * 2
     if len(frames) < 30:
         step = max(1, n // count)
         frames = [f.copy() for k, f in enumerate(gray_frames(path, w, h)) if k % step == 0]

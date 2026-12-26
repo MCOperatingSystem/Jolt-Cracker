@@ -1,0 +1,10 @@
+{
+  "id": "org.mcos.joltcracker",
+  "name": "Jolt Cracker",
+  "apk": "jolt-cracker",
+  "python": ["../src/joltcracker"],
+  "pip": ["numpy"],
+  "programs": ["ffmpeg"],
+  "share": ["video/*"],
+  "open": ["video/*"]
+}

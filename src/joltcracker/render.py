@@ -95,7 +95,7 @@ def _blend(frame, mk, x, y):
 def _video_codec(crf):
     """The best H.264 encoder this ffmpeg has (Fedora's ffmpeg-free has no x264)."""
     try:
-        enc = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"],
+        enc = subprocess.run([hud.FFMPEG, "-hide_banner", "-encoders"],
                              capture_output=True, text=True).stdout
     except OSError:
         enc = ""

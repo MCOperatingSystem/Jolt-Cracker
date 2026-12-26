@@ -39,6 +39,11 @@ Open Jolt Cracker and drop a video on it, or:
 [Releases](../../releases/latest), or install it from the MCOS Store. Every merge to `main`
 makes a new release by itself.
 
+**Phone:** install it with MCOS Updater, or take `jolt-cracker-VERSION.apk` from
+[Releases](../../releases/latest). It's in `phone/`, finds cuts with the same Python as the computer version
+and is built with [the MCOS phone kit](https://github.com/Kinggregv2/MCOS-store/tree/main/phone-kit).
+It lists the cuts next to a player first; saving a copy with the ✂ marks is a button.
+
 Needs Python 3, NumPy, PyQt6 and ffmpeg.
 
 ## Marker art

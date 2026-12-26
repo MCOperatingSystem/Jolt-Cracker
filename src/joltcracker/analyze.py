@@ -62,6 +62,7 @@ class _Indexes:
 def read_video(path, progress=None, layout=None):
     """Per-frame readings: (food shifts, heart shifts, picture change)."""
     w, h, fps, n, dur = hud.probe(path)
+    w, h = hud.reading_size(w, h)
     if layout is None:
         layout = hud.locate(hud.sample_frames(path))
     food, hearts, diffs = [], [], []
