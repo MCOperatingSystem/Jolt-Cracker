@@ -64,8 +64,8 @@ def marker(height, text):
             break
     if pix is None or pix.isNull():
         icon = QIcon.fromTheme("edit-cut")
-        # (Windows' own is a thin dark outline that can't be seen on a video)
-        if not icon.isNull() and sys.platform != "win32":
+        # (Windows' and Mac's own are thin dark outlines that can't be seen on a video)
+        if not icon.isNull() and sys.platform not in ("win32", "darwin"):
             pix = icon.pixmap(int(size * 0.8), int(size * 0.8))
     if pix is not None and not pix.isNull():
         p.drawPixmap(icon_rect.toRect(), pix)

@@ -33,7 +33,12 @@ Open Jolt Cracker and drop a video on it, or:
 ## Install
 
 **Windows:** run `jolt-cracker-VERSION-windows-setup.exe` from [Releases](../../releases/latest)
-(ffmpeg comes with it; the command line is `jolt-cracker.exe` in the app's folder).
+(`windows-arm64-setup.exe` on a PC with an ARM processor, like a Snapdragon laptop). ffmpeg comes with it; the command
+line is `jolt-cracker.exe` in the app's folder.
+
+**Mac (not tested):** `jolt-cracker-VERSION-mac-apple-silicon-untested.dmg`, or `mac-intel` for an Intel Mac, from
+[Releases](../../releases/latest). Nobody has tried it on a real Mac, so parts of it may not work. macOS 14 or newer; the first
+time, allow it in System Settings > Privacy & Security.
 
 **Linux:** Get the `.pkg.tar.zst` (Arch), `.rpm` (Fedora, MC OS) or `.deb` (Debian, Ubuntu) from
 [Releases](../../releases/latest), or install it from the MCOS Store. Every merge to `main`
