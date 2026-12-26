@@ -51,12 +51,13 @@ function mark(label, height) {
 }
 
 function result(r) {
-  const n = r.cuts.length, note = h('div.mark', icon('content_cut'), h('span')), player = h('video', { src: '/~/video?' + Date.now(), controls: true, playsInline: true, preload: 'metadata', onerror: () => view.remove(),
+  const n = r.cuts.length, note = h('div.mark', icon('content_cut'), h('span')), player = h('video', { controls: true, playsInline: true, preload: 'metadata', onerror: () => view.remove(),
     ontimeupdate: () => {
       const c = r.cuts.filter(c => player.currentTime >= c.time - .05 && player.currentTime < c.time + 2).pop()
       note.style.display = c ? '' : 'none'
       if (c) note.lastChild.textContent = c.label
     } })
+  phone.stream('video?' + Date.now()).then(src => { player.src = src })
   note.style.display = 'none'
   const view = h('div.player', player, note), out = h('div')
   const save = async () => {
