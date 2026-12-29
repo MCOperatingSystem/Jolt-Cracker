@@ -32,6 +32,9 @@ WizardStyle=modern
 UninstallDisplayName=Jolt Cracker
 CloseApplications=force
 RestartApplications=no
+#ifdef Sign
+SignTool=mcos
+#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "Put Jolt Cracker on the desktop"; Flags: unchecked
